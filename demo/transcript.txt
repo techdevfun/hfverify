@@ -1,0 +1,68 @@
+# hfverify demo - real CLI output
+# (init -> audit tiny model CLEAN -> flip 1 byte -> audit TAMPERED -> check gate -> explain oid)
+
+$ hfverify init
+created hfverify.json
+created hfverify.baseline.json
+Baseline is empty. Run: hfverify audit --save-baseline hfverify.baseline.json to record current hashes.
+
+$ hfverify audit hf-internal-testing/tiny-random-gpt2 --dir ./weights
+hfverify 0.1.0 - audit hf-internal-testing/tiny-random-gpt2@main
+revision sha: 71034c5d8bde858ff824298bdedc65515b97d2b9
+directory: ./weights
+metadata pulled: 2026-12-06T07:13:38.348Z
+
+files:
+  UNVERIFIED .gitattributes  expected -  actual -
+  UNVERIFIED config.json  expected -  actual -
+  UNVERIFIED merges.txt  expected -  actual -
+  MATCH      model.safetensors  expected 8111d5afb071  actual 8111d5afb071
+  MATCH      pytorch_model.bin  expected 4fab47c12996  actual 4fab47c12996
+  UNVERIFIED special_tokens_map.json  expected -  actual -
+  MATCH      tf_model.h5  expected 9ccb1b43b02b  actual 9ccb1b43b02b
+  UNVERIFIED tokenizer_config.json  expected -  actual -
+  UNVERIFIED tokenizer.json  expected -  actual -
+  UNVERIFIED vocab.json  expected -  actual -
+
+summary: 3 verified (3 match, 0 mismatch), 0 missing, 0 extra, 7 unverified
+Verdict: CLEAN
+exit: 0
+
+$ python3 -c "flip one byte of model.safetensors"
+flipped 1 byte at offset 100
+
+$ hfverify audit hf-internal-testing/tiny-random-gpt2 --dir ./weights
+hfverify 0.1.0 - audit hf-internal-testing/tiny-random-gpt2@main
+revision sha: 71034c5d8bde858ff824298bdedc65515b97d2b9
+directory: ./weights
+metadata pulled: 2026-12-06T07:13:39.778Z
+
+files:
+  UNVERIFIED .gitattributes  expected -  actual -
+  UNVERIFIED config.json  expected -  actual -
+  UNVERIFIED merges.txt  expected -  actual -
+  MISMATCH   model.safetensors  expected 8111d5afb071  actual 27fe8c8d26e7
+  MATCH      pytorch_model.bin  expected 4fab47c12996  actual 4fab47c12996
+  UNVERIFIED special_tokens_map.json  expected -  actual -
+  MATCH      tf_model.h5  expected 9ccb1b43b02b  actual 9ccb1b43b02b
+  UNVERIFIED tokenizer_config.json  expected -  actual -
+  UNVERIFIED tokenizer.json  expected -  actual -
+  UNVERIFIED vocab.json  expected -  actual -
+
+summary: 3 verified (2 match, 1 mismatch), 0 missing, 0 extra, 7 unverified
+Verdict: TAMPERED
+exit: 1
+
+$ hfverify check
+hfverify check - TAMPERED (3 verified, 1 mismatch, 0 missing, 0 extra, 7 unverified) - hf-internal-testing/tiny-random-gpt2@main
+GATE FAIL
+exit: 1
+
+$ hfverify explain oid
+What the LFS oid is
+The LFS oid is the sha256 hash of the file content, in lowercase hex.
+Verified live 2026-12-06: the model.safetensors of hf-internal-testing/tiny-random-gpt2
+has LFS oid 8111d5afb0715dbf5a31396d31432cb56370ba23f6650a035ea0fc8a20b4e500,
+and sha256sum of the file downloaded from the Hub CDN returns exactly that value.
+So when hfverify reports MATCH, it means your bytes hash to the value the Hub published.
+Source: GET /api/models/hf-internal-testing/tiny-random-gpt2/tree/main, checked 2026-12-06.

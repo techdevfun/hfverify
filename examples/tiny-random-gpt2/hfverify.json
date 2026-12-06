@@ -1,0 +1,5 @@
+{
+  "model": "hf-internal-testing/tiny-random-gpt2",
+  "dir": "./weights",
+  "revision": "main"
+}

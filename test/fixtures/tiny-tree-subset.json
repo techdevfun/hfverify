@@ -1,0 +1,20 @@
+[
+  {
+    "type": "file",
+    "oid": "4ff64fe5192d88c0b5dbfc578c775c0ce05dd7d0",
+    "size": 807,
+    "path": "config.json"
+  },
+  {
+    "type": "file",
+    "oid": "cdebb9016e0099550c661ad5d7b4b0db174d2da7",
+    "size": 453864,
+    "lfs": {
+      "oid": "8111d5afb0715dbf5a31396d31432cb56370ba23f6650a035ea0fc8a20b4e500",
+      "size": 453864,
+      "pointerSize": 131
+    },
+    "xetHash": "f8accece953fd366d4ce30597b97acc1ccedc3c785187a5ef6ecb4a8e1755122",
+    "path": "model.safetensors"
+  }
+]

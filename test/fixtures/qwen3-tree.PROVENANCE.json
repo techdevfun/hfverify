@@ -1,0 +1,6 @@
+{
+  "provenance": "Recorded from the Hugging Face Hub tree API, public, no auth.",
+  "source": "https://huggingface.co/api/models/Qwen/Qwen3-0.6B/tree/main",
+  "pulled": "2026-12-06",
+  "note": "Metadata only. The 1.5 GB model.safetensors was NOT downloaded; audits against this tree must say so."
+}
